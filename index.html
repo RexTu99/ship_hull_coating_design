@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>船舶外板油漆膜厚設計</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #1e3c72;
+            margin-bottom: 25px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            color: #495057;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-card h3 {
+            color: #1e3c72;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-card h3::before {
+            content: '📊';
+            margin-right: 10px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #1e3c72;
+            font-weight: 600;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border-left: 5px solid #ff6b6b;
+        }
+
+        .highlight-box h4 {
+            color: #d63031;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .highlight-box h4::before {
+            content: '⚠️';
+            margin-right: 10px;
+        }
+
+        .highlight-value {
+            font-size: 32px;
+            color: #d63031;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+        .info-box p {
+            color: #1565C0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+
+        .legend {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .legend-item {
+            font-size: 13px;
+            color: #856404;
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚢 船舶外板油漆膜厚設計</h1>
+            <p>Ship Hull Coating Design Calculator</p>
+        </div>
+
+        <div class="content">
+            <!-- 第一部分：輸入檢驗到期日 -->
+            <div class="section">
+                <h2 class="section-title">1️⃣ 輸入各項檢驗到期日 (Due Date)</h2>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="ship_age">船齡 (Ship Age) <span style="color: red;">*</span></label>
+                        <select id="ship_age" required>
+                            <option value="">請選擇船齡</option>
+                            <option value="under10">船齡小於10年</option>
+                            <option value="over10">船齡大於10年</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="ds_date">DS 塢檢 (Docking Survey) <span style="color: red;">*</span></label>
+                        <input type="date" id="ds_date" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="ts_date">TS 軸檢 (Tailshaft Survey) <span style="color: red;">*</span></label>
+                        <input type="date" id="ts_date" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="ss_date">SS 特檢 (Special Survey) <span style="color: red;">*</span></label>
+                        <input type="date" id="ss_date" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="is_date">IS 中檢 (Intermediate Survey) <span style="color: gray; font-size: 12px;">(選填)</span></label>
+                        <input type="date" id="is_date">
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-title">📋 檢驗週期說明</div>
+                    <div class="legend-item" style="margin-bottom: 15px;">
+                        <strong style="color: #1e3c72;">DS 塢檢 (Docking Survey)</strong><br>
+                        <span style="margin-left: 10px;">• 週期：5年2次，兩次間隔最長36個月</span><br>
+                        <span style="margin-left: 10px;">• 基準日：<strong>有</strong>（上次完成日）</span><br>
+                        <span style="margin-left: 10px;">• 時間窗(Window)：<strong>有</strong>（可有條件展延最長3個月，通常須執行IWS）</span><br>
+                        <span style="margin-left: 10px;">• 期限日：<strong>完成日＋36個月</strong></span><br>
+                        <span style="margin-left: 10px; color: #2196F3; font-weight: 600;">⚠️ 船齡＜10年可用IWS水下檢查代替，船齡≥10年須進塢</span>
+                    </div>
+                    <div class="legend-item" style="margin-bottom: 15px;">
+                        <strong style="color: #1e3c72;">TS 軸檢 (Tailshaft Survey)</strong><br>
+                        <span style="margin-left: 10px;">• 週期：每5年</span><br>
+                        <span style="margin-left: 10px;">• 基準日：<strong>有</strong>（上次完成日）</span><br>
+                        <span style="margin-left: 10px;">• 時間窗(Window)：<strong>有</strong>（視軸承狀況，一般3個月；免抽軸/視油樣2.5年）</span><br>
+                        <span style="margin-left: 10px;">• 期限日：<strong>完成日＋5年</strong></span><br>
+                        <span style="margin-left: 10px; color: #d63031;">⚠️ 通常配合SS或DS進塢時執行，須進塢（除非獲准免抽軸）</span>
+                    </div>
+                    <div class="legend-item" style="margin-bottom: 15px;">
+                        <strong style="color: #1e3c72;">SS 特檢 (Special Survey)</strong><br>
+                        <span style="margin-left: 10px;">• 週期：每5年1次</span><br>
+                        <span style="margin-left: 10px;">• 基準日：<strong>有</strong>（證書到期日或完成日）</span><br>
+                        <span style="margin-left: 10px;">• 時間窗(Window)：<strong>有</strong>（到期日前15個月開始至證書到期日）</span><br>
+                        <span style="margin-left: 10px;">• 期限日：<strong>完成日＋5年</strong>（若到期日前3個月內完成，新證書接續原到期日；若提早超過3個月完成，新證書從完成日算起）</span><br>
+                        <span style="margin-left: 10px; color: #d63031;">⚠️ 須進塢，逾期將導致船級中止，證書失效</span>
+                    </div>
+                    <div class="legend-item" style="margin-bottom: 10px;">
+                        <strong style="color: #1e3c72;">IS 中檢 (Intermediate Survey)</strong><br>
+                        <span style="margin-left: 10px;">• 週期：第2~3年（介於兩次SS之間）</span><br>
+                        <span style="margin-left: 10px;">• 基準日：<strong>有</strong>（以SS週期為基準）</span><br>
+                        <span style="margin-left: 10px;">• 時間窗(Window)：<strong>有</strong>（第2個週年日之後至第3個週年日之前，長達1年的區間）</span><br>
+                        <span style="margin-left: 10px;">• 期限日：<strong>無固定公式</strong>（依SS週期而定）</span><br>
+                        <span style="margin-left: 10px; color: #e67e22;">⚠️ 船齡＜15歲通常免進塢，船齡＞15歲強制進塢</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第二部分：輸入進廠日期與船型 -->
+            <div class="section">
+                <h2 class="section-title">2️⃣ 輸入進廠日期與船型</h2>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="entry_date">預計進船廠日期 (Entry Date)</label>
+                        <input type="date" id="entry_date" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="ship_type">船型 (Ship Type)</label>
+                        <select id="ship_type" required>
+                            <option value="">請選擇船型</option>
+                            <option value="As:28">As</option>
+                            <option value="A:21">A</option>
+                            <option value="B:14">B</option>
+                            <option value="C:14">C</option>
+                            <option value="D:56">D</option>
+                            <option value="E:35">E</option>
+                            <option value="F:21">F</option>
+                            <option value="L:28">L</option>
+                            <option value="M:21">M</option>
+                            <option value="O:14">O</option>
+                            <option value="Ps:28">Ps</option>
+                            <option value="S:28">S</option>
+                            <option value="T1:21">T1</option>
+                            <option value="U:56">U</option>
+                            <option value="V1:14">V1</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="docking_days">塢修天數 (Docking Days)</label>
+                        <input type="number" id="docking_days" readonly style="background: #f0f0f0;">
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn-calculate" onclick="calculateAll()">🔍 開始計算</button>
+            </div>
+
+            <!-- 結果顯示區域 -->
+            <div class="results" id="results" style="display: none;">
+                <div class="section">
+                    <h2 class="section-title">📊 計算結果</h2>
+                    
+                    <div class="result-card">
+                        <h3>本次塢修資訊</h3>
+                        <div class="result-item">
+                            <span class="result-label">船齡分類</span>
+                            <span class="result-value" id="ship_age_display">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">最近一次必須進塢日期</span>
+                            <span class="result-value" id="next_docking_date">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">進塢原因</span>
+                            <span class="result-value" id="next_docking_reason">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">進廠日期</span>
+                            <span class="result-value" id="entry_date_display">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">預計離廠日期</span>
+                            <span class="result-value" id="exit_date">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">塢修天數</span>
+                            <span class="result-value" id="docking_days_display">-</span>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>下次進塢資訊</h3>
+                        <div class="result-item">
+                            <span class="result-label">下次進塢日期</span>
+                            <span class="result-value" id="future_docking_date">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">下次進塢原因</span>
+                            <span class="result-value" id="docking_reason">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">該檢驗到期日</span>
+                            <span class="result-value" id="inspection_due_date">-</span>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h4>油漆膜厚設計天數 (Coating Design Days)</h4>
+                        <div class="highlight-value" id="coating_days">-</div>
+                        <div class="highlight-value" style="font-size: 24px; margin-top: 5px;" id="coating_months">-</div>
+                        <div class="info-box">
+                            <p id="coating_info">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 船型選擇變更時自動填入塢修天數
+        document.getElementById('ship_type').addEventListener('change', function() {
+            const value = this.value;
+            if (value) {
+                const days = value.split(':')[1];
+                document.getElementById('docking_days').value = days;
+            } else {
+                document.getElementById('docking_days').value = '';
+            }
+        });
+
+        // 日期加減計算函數
+        function addDays(date, days) {
+            const result = new Date(date);
+            result.setDate(result.getDate() + days);
+            return result;
+        }
+
+        function addMonths(date, months) {
+            const result = new Date(date);
+            result.setMonth(result.getMonth() + months);
+            return result;
+        }
+
+        // 計算兩個日期之間的天數差
+        function daysBetween(date1, date2) {
+            const oneDay = 24 * 60 * 60 * 1000;
+            return Math.round(Math.abs((date2 - date1) / oneDay));
+        }
+
+        // 格式化日期顯示
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 格式化日期顯示（中文）
+        function formatDateChinese(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return `${year}年${month}月${day}日`;
+        }
+
+        function calculateAll() {
+            // 獲取所有檢驗到期日
+            const shipAge = document.getElementById('ship_age').value;
+            const dsDate = new Date(document.getElementById('ds_date').value);
+            const tsDate = new Date(document.getElementById('ts_date').value);
+            const ssDate = new Date(document.getElementById('ss_date').value);
+            const isDateInput = document.getElementById('is_date').value;
+            const isDate = isDateInput ? new Date(isDateInput) : null;
+
+            // 獲取進廠資訊
+            const entryDate = new Date(document.getElementById('entry_date').value);
+            const dockingDays = parseInt(document.getElementById('docking_days').value);
+
+            // 驗證必填欄位
+            if (!shipAge || !dsDate || !tsDate || !ssDate || !entryDate || !dockingDays) {
+                alert('請填寫所有必填欄位（標記 * 的欄位）！');
+                return;
+            }
+
+            // 1. 計算最近一次必須進塢日期
+            // 需要進塢的檢驗：TS、SS，以及根據船齡決定DS是否需要進塢
+            const dockingInspections = [];
+            
+            // DS塢檢：船齡<10年可用IWS，不需進塢；船齡≥10年需進塢
+            if (shipAge === 'over10') {
+                dockingInspections.push({ type: 'DS塢檢', date: dsDate, window: 0 });
+            }
+            
+            // TS軸檢：必須進塢
+            dockingInspections.push({ type: 'TS軸檢', date: tsDate, window: 0 });
+            
+            // SS特檢：必須進塢，以到期日為準
+            dockingInspections.push({ type: 'SS特檢', date: ssDate, window: 0 });
+
+            // 找出最早的需進塢日期
+            let earliestDocking = dockingInspections[0];
+            for (let inspection of dockingInspections) {
+                if (inspection.date < earliestDocking.date) {
+                    earliestDocking = inspection;
+                }
+            }
+
+            const nextDockingDate = earliestDocking.date;
+            const dockingReasonText = earliestDocking.type;
+
+            // 2. 計算離廠日期
+            const exitDate = addDays(entryDate, dockingDays);
+
+            // 3. 計算下次進塢日期和原因
+            // 本次塢修後，各檢驗的新到期日：
+            const nextInspections = [];
+
+            // IS - 如果有填寫，假設在下次SS的第2-3年間
+            if (isDate) {
+                let nextIS = addMonths(exitDate, 24); // 簡化：假設2年後
+                // IS是否需要進塢取決於船齡
+                const isNeedsDocking = shipAge === 'over10';
+                nextInspections.push({ type: 'IS中檢', date: nextIS, needsDocking: isNeedsDocking });
+            }
+
+            // DS - 本次完成後36個月
+            let nextDS = addMonths(exitDate, 36);
+            const dsNeedsDocking = shipAge === 'over10';
+            nextInspections.push({ 
+                type: dsNeedsDocking ? 'DS塢檢' : 'DS水下檢查(IWS)', 
+                date: nextDS, 
+                needsDocking: dsNeedsDocking 
+            });
+
+            // TS - 本次完成後5年
+            let nextTS = addMonths(exitDate, 60);
+            nextInspections.push({ type: 'TS軸檢', date: nextTS, needsDocking: true });
+
+            // SS - 本次完成後5年
+            let nextSS = addMonths(exitDate, 60);
+            nextInspections.push({ type: 'SS特檢', date: nextSS, needsDocking: true });
+
+            // 找出下次需要進塢的最早日期
+            const dockingInspectionsNext = nextInspections.filter(i => i.needsDocking);
+            let earliestNextDocking = dockingInspectionsNext[0];
+            for (let inspection of dockingInspectionsNext) {
+                if (inspection.date < earliestNextDocking.date) {
+                    earliestNextDocking = inspection;
+                }
+            }
+
+            const futureDockingDate = earliestNextDocking.date;
+
+            // 4. 計算油漆膜厚設計天數
+            const coatingDays = daysBetween(exitDate, futureDockingDate);
+            const coatingMonths = (coatingDays / 30).toFixed(1);
+
+            // 顯示結果
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('next_docking_date').textContent = formatDateChinese(nextDockingDate);
+            document.getElementById('next_docking_reason').textContent = dockingReasonText;
+            document.getElementById('entry_date_display').textContent = formatDateChinese(entryDate);
+            document.getElementById('exit_date').textContent = formatDateChinese(exitDate);
+            document.getElementById('docking_days_display').textContent = dockingDays + ' 天';
+            
+            // 顯示船齡資訊
+            const shipAgeText = shipAge === 'under10' ? '船齡＜10年（DS可用IWS水下檢查）' : '船齡≥10年（DS須進塢）';
+            document.getElementById('ship_age_display').textContent = shipAgeText;
+            
+            document.getElementById('future_docking_date').textContent = formatDateChinese(futureDockingDate);
+            document.getElementById('docking_reason').textContent = earliestNextDocking.type;
+            document.getElementById('inspection_due_date').textContent = formatDateChinese(earliestNextDocking.date);
+
+            document.getElementById('coating_days').textContent = coatingDays + ' 天';
+            document.getElementById('coating_months').textContent = coatingMonths + ' 個月';
+            document.getElementById('coating_info').innerHTML = 
+                `從離廠日期 <strong>${formatDate(exitDate)}</strong> 至下次進塢日期 <strong>${formatDate(futureDockingDate)}</strong><br>` +
+                `共計 <strong>${coatingDays} 天</strong>（<strong>${coatingMonths} 個月</strong>）<br><br>` +
+                `<strong>建議：</strong>油漆膜厚設計應能保護船體至少 ${coatingDays} 天，以滿足下次 ${earliestNextDocking.type} 的進塢需求。`;
+
+            // 滾動到結果區域
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>
